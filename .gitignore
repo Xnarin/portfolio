@@ -1,0 +1,14 @@
+.env
+
+# logs
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# editor / tooling
+.claude/
+.DS_Store

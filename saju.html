@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사주 판타지 캐릭터</title>
+  <style>
+    @font-face {
+      font-family: "NeoDunggeunmo";
+      src: url("/neodgm.woff2") format("woff2");
+      font-weight: normal;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+
+    :root {
+      --violet: #8b6cf0;
+      --cyan: #4fd6e0;
+      --gold: #f5c96b;
+      --ink: #05040e;
+      --text: #e6e3f7;
+      --dim: #8f88bd;
+      --faint: #6b6496;
+    }
+
+    html, body { margin: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "NeoDunggeunmo", "Malgun Gothic", monospace;
+      font-size: 16px;
+      background: var(--ink);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 56px 16px 88px;
+      overflow-x: hidden;
+    }
+
+    /* ===== 배경 레이어 ===== */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    /* 성운 */
+    .nebula {
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(139, 108, 240, 0.42), transparent 42%),
+        radial-gradient(circle at 84% 78%, rgba(79, 214, 224, 0.30), transparent 44%),
+        radial-gradient(circle at 62% 26%, rgba(224, 88, 178, 0.22), transparent 38%),
+        radial-gradient(circle at 30% 82%, rgba(88, 120, 240, 0.24), transparent 40%);
+      filter: blur(20px);
+      animation: drift 32s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(-2%, -1%, 0) scale(1.02); }
+      to   { transform: translate3d(2%, 2%, 0) scale(1.08); }
+    }
+
+    /* 달 */
+    .moon {
+      position: absolute;
+      top: 6%;
+      right: 9%;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 32%, #fff8e0, #f0d9a0 46%, #b99a63 78%, #7c6440);
+      box-shadow:
+        0 0 70px rgba(245, 201, 107, 0.4),
+        0 0 150px rgba(245, 201, 107, 0.22),
+        inset -18px -14px 44px rgba(0, 0, 0, 0.34);
+      opacity: 0.55;
+      animation: moonGlow 9s ease-in-out infinite alternate;
+    }
+
+    /* 달 표면 크레이터 */
+    .moon::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 62% 34%, rgba(120, 96, 60, 0.5) 0 9px, transparent 10px),
+        radial-gradient(circle at 38% 62%, rgba(120, 96, 60, 0.42) 0 14px, transparent 15px),
+        radial-gradient(circle at 71% 68%, rgba(120, 96, 60, 0.35) 0 7px, transparent 8px),
+        radial-gradient(circle at 28% 33%, rgba(120, 96, 60, 0.3) 0 6px, transparent 7px);
+    }
+
+    @keyframes moonGlow {
+      from { filter: brightness(0.94); }
+      to   { filter: brightness(1.12); }
+    }
+
+    /* 별 (3겹, 각기 다른 속도로 반짝임) */
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-repeat: repeat;
+    }
+
+    .stars.s1 {
+      background-image:
+        radial-gradient(1px 1px at 14% 18%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 47% 8%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 72% 24%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 88% 52%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 22% 64%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 58% 88%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 6% 42%, #fff 99%, transparent),
+        radial-gradient(1px 1px at 91% 14%, #fff 99%, transparent);
+      animation: twinkle 3.6s ease-in-out infinite alternate;
+    }
+
+    .stars.s2 {
+      background-image:
+        radial-gradient(2px 2px at 33% 32%, #dfe6ff 99%, transparent),
+        radial-gradient(2px 2px at 66% 58%, #dfe6ff 99%, transparent),
+        radial-gradient(2px 2px at 12% 76%, #dfe6ff 99%, transparent),
+        radial-gradient(2px 2px at 79% 88%, #dfe6ff 99%, transparent),
+        radial-gradient(2px 2px at 52% 16%, #dfe6ff 99%, transparent);
+      animation: twinkle 5.2s 0.7s ease-in-out infinite alternate;
+    }
+
+    .stars.s3 {
+      background-image:
+        radial-gradient(1px 1px at 27% 46%, #c7d2ff 99%, transparent),
+        radial-gradient(1px 1px at 81% 36%, #c7d2ff 99%, transparent),
+        radial-gradient(1px 1px at 41% 72%, #c7d2ff 99%, transparent),
+        radial-gradient(1px 1px at 95% 66%, #c7d2ff 99%, transparent),
+        radial-gradient(1px 1px at 63% 4%, #c7d2ff 99%, transparent);
+      animation: twinkle 7.1s 1.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.25; }
+      to   { opacity: 0.9; }
+    }
+
+    /* 떠오르는 픽셀 입자 */
+    .mote {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--cyan);
+      box-shadow: 0 0 6px var(--cyan);
+      opacity: 0;
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      0%   { opacity: 0; transform: translateY(0) translateX(0); }
+      12%  { opacity: 0.85; }
+      88%  { opacity: 0.55; }
+      100% { opacity: 0; transform: translateY(-100vh) translateX(24px); }
+    }
+
+    /* 바닥 픽셀 그리드 */
+    .grid {
+      position: absolute;
+      bottom: 0;
+      left: -10%;
+      right: -10%;
+      height: 42vh;
+      background-image:
+        linear-gradient(rgba(139, 108, 240, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 108, 240, 0.16) 1px, transparent 1px);
+      background-size: 34px 34px;
+      transform: perspective(320px) rotateX(62deg);
+      transform-origin: bottom;
+      mask-image: linear-gradient(to top, #000 10%, transparent 78%);
+      -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 78%);
+    }
+
+    /* 비네팅 + 스캔라인 */
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 40%, transparent 42%, rgba(5, 4, 14, 0.82) 100%);
+    }
+
+    .scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.022) 0 1px,
+        transparent 1px 3px
+      );
+    }
+
+    /* ===== 콘텐츠 ===== */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .hero { text-align: center; margin-bottom: 32px; }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 32px;
+      font-weight: normal;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow:
+        0 0 8px rgba(139, 108, 240, 0.9),
+        0 0 24px rgba(139, 108, 240, 0.55),
+        3px 3px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--dim);
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    /* 레트로 다이얼로그 패널 */
+    .panel {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(24, 20, 52, 0.92), rgba(12, 10, 30, 0.94));
+      border: 2px solid rgba(139, 108, 240, 0.5);
+      padding: 26px 24px;
+      box-shadow:
+        inset 0 0 0 2px rgba(5, 4, 14, 0.9),
+        inset 0 0 42px rgba(139, 108, 240, 0.1),
+        0 0 0 1px rgba(79, 214, 224, 0.16),
+        0 16px 44px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 패널 네 귀퉁이 장식 */
+    .panel::before,
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+    .panel::before { top: -4px; left: -4px; }
+    .panel::after  { bottom: -4px; right: -4px; }
+
+    form { display: flex; flex-direction: column; gap: 18px; }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 16px;
+      color: var(--gold);
+      letter-spacing: 1px;
+    }
+
+    label .opt { color: var(--faint); }
+
+    input, select {
+      padding: 11px 12px;
+      border: 2px solid rgba(139, 108, 240, 0.4);
+      border-radius: 0;
+      font-size: 16px;
+      font-family: inherit;
+      background: rgba(5, 4, 14, 0.75);
+      color: var(--text);
+      color-scheme: dark;
+      letter-spacing: 1px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(79, 214, 224, 0.22), inset 0 0 12px rgba(79, 214, 224, 0.12);
+    }
+
+    button {
+      margin-top: 6px;
+      padding: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      border-radius: 0;
+      background: linear-gradient(180deg, #9b7cff, #6a4bd6 60%, #4b32ab);
+      color: #fff;
+      font-size: 16px;
+      font-family: inherit;
+      letter-spacing: 3px;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.08s steps(2), box-shadow 0.08s steps(2);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    button:disabled { opacity: 0.5; cursor: default; }
+
+    /* ===== 결과 ===== */
+    #result { margin-top: 28px; }
+
+    .status {
+      text-align: center;
+      color: var(--cyan);
+      font-size: 16px;
+      padding: 26px 0;
+      letter-spacing: 2px;
+    }
+
+    .status.blink { animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0.35; } }
+
+    .card-head {
+      text-align: center;
+      padding-bottom: 22px;
+      margin-bottom: 22px;
+      border-bottom: 2px solid rgba(139, 108, 240, 0.28);
+    }
+
+    .card-title {
+      font-size: 16px;
+      color: var(--gold);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .card-class {
+      font-size: 32px;
+      color: #fff;
+      letter-spacing: 2px;
+      text-shadow:
+        0 0 10px rgba(79, 214, 224, 0.85),
+        0 0 28px rgba(79, 214, 224, 0.4),
+        3px 3px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .tags {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .tag {
+      font-size: 16px;
+      padding: 4px 12px;
+      background: rgba(139, 108, 240, 0.18);
+      border: 2px solid rgba(139, 108, 240, 0.45);
+      color: #cfc4ff;
+      letter-spacing: 1px;
+    }
+
+    .section { margin-bottom: 26px; }
+    .section:last-child { margin-bottom: 0; }
+
+    .section-label {
+      font-size: 16px;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(79, 214, 224, 0.25);
+    }
+
+    .summary { font-size: 16px; line-height: 1.85; color: #d6d2ee; }
+
+    /* 스탯: 20칸 세그먼트 게이지 */
+    .stat-row {
+      display: grid;
+      grid-template-columns: 62px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .stat-name { color: var(--dim); }
+
+    .stat-bar { display: flex; gap: 2px; }
+
+    .stat-seg {
+      flex: 1;
+      height: 12px;
+      background: rgba(139, 108, 240, 0.12);
+      border: 1px solid rgba(139, 108, 240, 0.2);
+      transition: background 0.25s steps(2), box-shadow 0.25s steps(2);
+    }
+
+    .stat-seg.on {
+      background: linear-gradient(180deg, #a98cff, #5b3fc4);
+      border-color: rgba(200, 185, 255, 0.5);
+      box-shadow: 0 0 6px rgba(139, 108, 240, 0.7);
+    }
+
+    .stat-seg.hi.on {
+      background: linear-gradient(180deg, #7fe6ee, #2f9aa8);
+      box-shadow: 0 0 7px rgba(79, 214, 224, 0.8);
+    }
+
+    .stat-val { text-align: right; color: var(--gold); }
+
+    /* 스킬 */
+    .skill {
+      padding: 13px 14px;
+      background: rgba(139, 108, 240, 0.07);
+      border: 1px solid rgba(139, 108, 240, 0.22);
+      border-left: 4px solid var(--violet);
+      margin-bottom: 10px;
+    }
+
+    .skill:last-child { margin-bottom: 0; }
+
+    .skill-name { font-size: 16px; color: #d8c9ff; margin-bottom: 6px; letter-spacing: 1px; }
+    .skill-desc { font-size: 16px; line-height: 1.7; color: #a29bcc; }
+
+    /* 특성 */
+    .trait {
+      display: flex;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.75;
+      margin-bottom: 12px;
+      color: #d6d2ee;
+    }
+
+    .trait:last-child { margin-bottom: 0; }
+    .trait-icon { flex-shrink: 0; }
+
+    /* 사주 원국 */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .pillar {
+      padding: 12px 4px;
+      background: rgba(5, 4, 14, 0.6);
+      border: 2px solid rgba(245, 201, 107, 0.28);
+    }
+
+    .pillar-label { font-size: 16px; color: var(--faint); margin-bottom: 6px; }
+    .pillar-val { font-size: 16px; color: var(--gold); }
+
+    @media (max-width: 480px) {
+      .moon { width: 120px; height: 120px; top: 4%; right: 6%; }
+      h1 { font-size: 24px; }
+      .card-class { font-size: 24px; }
+      .stat-row { grid-template-columns: 54px 1fr 30px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 배경 -->
+  <div class="bg">
+    <div class="nebula"></div>
+    <div class="moon"></div>
+    <div class="stars s1"></div>
+    <div class="stars s2"></div>
+    <div class="stars s3"></div>
+    <div class="grid"></div>
+    <div class="motes" id="motes"></div>
+    <div class="vignette"></div>
+    <div class="scanlines"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1>✦ 사주 판타지 캐릭터 ✦</h1>
+      <p class="subtitle">당신의 사주를 판타지 세계의 존재로</p>
+    </div>
+
+    <div class="panel">
+      <form id="saju-form">
+        <label>
+          생년월일
+          <input type="date" id="birth_date" required>
+        </label>
+        <label>
+          태어난 시간 <span class="opt">(선택)</span>
+          <input type="time" id="birth_time">
+        </label>
+        <label>
+          성별
+          <select id="gender">
+            <option value="male">남자</option>
+            <option value="female">여자</option>
+          </select>
+        </label>
+        <button type="submit" id="submit-btn">운명 확인하기</button>
+      </form>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    /* 배경 입자 생성 */
+    (() => {
+      const box = document.getElementById("motes");
+      const colors = ["#4fd6e0", "#8b6cf0", "#f5c96b"];
+      for (let i = 0; i < 22; i++) {
+        const m = document.createElement("div");
+        m.className = "mote";
+        const c = colors[i % colors.length];
+        m.style.left = Math.random() * 100 + "%";
+        m.style.top = 100 + Math.random() * 20 + "%";
+        m.style.background = c;
+        m.style.boxShadow = `0 0 6px ${c}`;
+        m.style.animationDuration = 14 + Math.random() * 16 + "s";
+        m.style.animationDelay = -Math.random() * 24 + "s";
+        box.appendChild(m);
+      }
+    })();
+
+    const form = document.getElementById("saju-form");
+    const btn = document.getElementById("submit-btn");
+    const resultEl = document.getElementById("result");
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    const SEGMENTS = 20;
+
+    function renderCharacter(c, pillars) {
+      const stats = Object.entries(c.stats || {}).map(([name, val]) => {
+        const n = Math.max(0, Math.min(100, Number(val) || 0));
+        const filled = Math.round((n / 100) * SEGMENTS);
+        const hi = n >= 80 ? " hi" : "";
+        const segs = Array.from({ length: SEGMENTS }, (_, i) =>
+          `<div class="stat-seg${hi}" data-on="${i < filled ? 1 : 0}"></div>`
+        ).join("");
+        return `
+          <div class="stat-row">
+            <span class="stat-name">${esc(name)}</span>
+            <div class="stat-bar">${segs}</div>
+            <span class="stat-val">${esc(val)}</span>
+          </div>`;
+      }).join("");
+
+      const skills = (c.skills || []).map((s) => `
+        <div class="skill">
+          <div class="skill-name">◈ ${esc(s.name)}</div>
+          <div class="skill-desc">${esc(s.desc)}</div>
+        </div>`).join("");
+
+      const labels = { year: "년주", month: "월주", day: "일주", time: "시주" };
+      const pillarCells = ["year", "month", "day", "time"].map((k) => `
+        <div class="pillar">
+          <div class="pillar-label">${labels[k]}</div>
+          <div class="pillar-val">${esc(pillars?.[k] ?? "—")}</div>
+        </div>`).join("");
+
+      resultEl.innerHTML = `
+        <div class="panel">
+          <div class="card-head">
+            <div class="card-title">『 ${esc(c.title)} 』</div>
+            <div class="card-class">${esc(c.class_name)}</div>
+            <div class="tags">
+              <span class="tag">${esc(c.race)}</span>
+              <span class="tag">${esc(c.element)} 속성</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-label">▶ OVERVIEW</div>
+            <div class="summary">${esc(c.summary)}</div>
+          </div>
+
+          <div class="section">
+            <div class="section-label">▶ STATS</div>
+            ${stats}
+          </div>
+
+          <div class="section">
+            <div class="section-label">▶ SKILLS</div>
+            ${skills}
+          </div>
+
+          <div class="section">
+            <div class="section-label">▶ TRAITS</div>
+            <div class="trait"><span class="trait-icon">🔆</span><span>${esc(c.strength)}</span></div>
+            <div class="trait"><span class="trait-icon">🩸</span><span>${esc(c.weakness)}</span></div>
+            <div class="trait"><span class="trait-icon">🛡️</span><span>${esc(c.party_role)}</span></div>
+          </div>
+
+          <div class="section">
+            <div class="section-label">▶ 사주 원국</div>
+            <div class="pillars">${pillarCells}</div>
+          </div>
+        </div>`;
+
+      // 세그먼트를 왼쪽부터 순차적으로 채움
+      const segs = [...resultEl.querySelectorAll('.stat-seg[data-on="1"]')];
+      segs.forEach((el, i) => setTimeout(() => el.classList.add("on"), i * 18));
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        birth_date: document.getElementById("birth_date").value,
+        birth_time: document.getElementById("birth_time").value,
+        gender: document.getElementById("gender").value,
+      };
+
+      btn.disabled = true;
+      resultEl.innerHTML =
+        `<div class="panel"><div class="status blink">✦ 운명을 읽고 있습니다 ✦</div></div>`;
+
+      try {
+        const res = await fetch("/api/saju", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `서버 오류 (${res.status})`);
+
+        renderCharacter(data.character, data.pillars);
+      } catch (err) {
+        resultEl.innerHTML =
+          `<div class="panel"><div class="status">⚠ ${esc(err.message)}</div></div>`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
